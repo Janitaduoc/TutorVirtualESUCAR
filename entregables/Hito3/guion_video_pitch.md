@@ -26,7 +26,7 @@ Esta versión deja fuera la demo en vivo (diapositiva 10). Si quieren mostrarla,
 
 ## Antes de grabar
 
-- [ ] Reemplazar `[Integrantes del equipo]`, `[Sede]`, `[Fecha de presentación]` y `[Nombre]` (docente) en la diapositiva 1 y la 11.
+- [x] Datos del equipo, sede, fecha y docente completados en las diapositivas 1 y 11.
 - [ ] Completar `[XX%]` en la diapositiva 2 con la cifra del anexo (sección 2.3). No hay cifra en el repositorio.
 - [ ] Confirmar que "Escuela de Suboficiales de Carabineros (ESUCAR)" es el socio formador correcto.
 - [ ] Confirmar que el APK firmado existe. Hoy `app/build.gradle.kts` no tiene `signingConfig`; la diapositiva 6 lo menciona porque es parte del entregable.
