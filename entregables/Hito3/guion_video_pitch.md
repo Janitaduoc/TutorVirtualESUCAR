@@ -30,4 +30,4 @@ Esta versión deja fuera la demo en vivo (diapositiva 10). Si quieren mostrarla,
 - [x] Cifra del problema: se usa "Semanal" como **supuesto** (sección 2.3 del caso, sin medición). Confirmar con el profesor si existe un dato real.
 - [x] Socio formador confirmado: Escuela de Suboficiales de Carabineros de Chile (ESUCAR), según el caso DSY1105.
 - [ ] Confirmar que el APK firmado existe. Hoy `app/build.gradle.kts` no tiene `signingConfig`; la diapositiva 6 lo menciona porque es parte del entregable.
-- [ ] Reemplazar las vistas esquemáticas de la diapositiva 7 por capturas reales del teléfono si las tienen.
+- [x] Diapositiva 7: capturas reales de Inicio y Mis entregas. Recordatorio sigue esquemático (falta captura de la notificación).
