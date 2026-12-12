@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import com.example.tutorvirtualesucar.R
+import com.example.tutorvirtualesucar.data.remote.PaisDto
 
 @Composable
 fun InicioScreen(
@@ -45,7 +46,9 @@ fun InicioScreen(
     onVerEntregas: () -> Unit = {},
     onVerTema: () -> Unit = {},
     modifier: Modifier = Modifier,
-    entregas: List<Entrega> = emptyList()
+    entregas: List<Entrega> = emptyList(),
+    paises: List<PaisDto> = emptyList()
+
 ) {
     val colores = MaterialTheme.colorScheme
     val textos = MaterialTheme.typography
@@ -148,6 +151,21 @@ fun InicioScreen(
                 "04", "Preguntas frecuentes",
                 "Aclara dudas de formato, citas y metodología.", onVerPreguntas
             )
+                if (paises.isNotEmpty()) {
+                    Text(
+                        text = "Países de América (API externa)",
+                        modifier = Modifier.padding(top = 8.dp),
+                        style = textos.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    paises.take(5).forEach { pais ->
+                        Text(
+                            text = "${pais.name.common} · ${pais.capital?.firstOrNull() ?: "Sin capital"}",
+                            style = textos.bodyMedium
+                        )
+                    }
+                }
+
         }
     }
 }

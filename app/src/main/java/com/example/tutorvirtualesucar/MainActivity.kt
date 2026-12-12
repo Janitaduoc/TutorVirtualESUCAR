@@ -51,8 +51,10 @@ class MainActivity : ComponentActivity() {
                             onVerPreguntas = { pantalla.value = "preguntas" },
                             onVerEntregas = { pantalla.value = "entregas" },
                             onVerTema = { pantalla.value = "tema" },
-                            modifier = Modifier.padding(innerPadding)
+                            modifier = Modifier.padding(innerPadding),
+                            paises = tutorViewModel.paises
                         )
+
                     } else {
                         Column(modifier = Modifier.padding(innerPadding)) {
                             Button(onClick = { pantalla.value = "inicio" }) {
