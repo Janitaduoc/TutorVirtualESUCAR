@@ -8,6 +8,11 @@ import com.example.tutorvirtualesucar.model.Entrega
 import com.example.tutorvirtualesucar.model.EstadoEntrega
 import com.example.tutorvirtualesucar.model.Etapa
 import com.example.tutorvirtualesucar.model.PreguntaFrecuente
+import androidx.lifecycle.viewModelScope
+import androidx.room.Room
+import com.example.tutorvirtualesucar.data.local.AppDatabase
+import com.example.tutorvirtualesucar.data.repository.EtapaRepository
+import kotlinx.coroutines.launch
 
 class TutorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -88,10 +93,22 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
             respuesta = "Usa títulos claros y revisa el formato solicitado para cada etapa."
         )
     )
+    private val baseDatos = Room.databaseBuilder(
+        application,
+        AppDatabase::class.java,
+        "tutor.db"
+    ).build()
+
+    private val etapaRepository = EtapaRepository(baseDatos.etapaDao())
     private val preferencias = application.getSharedPreferences(
         "avance_entregas",
         Context.MODE_PRIVATE
     )
+    init {
+        viewModelScope.launch {
+            etapaRepository.cargarEtapasIniciales(etapas)
+        }
+    }
 
     private val _entregas = mutableStateOf(
         etapas.map { etapa ->
