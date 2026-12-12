@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
                             onVerEntregas = { pantalla.value = "entregas" },
                             onVerTema = { pantalla.value = "tema" },
                             modifier = Modifier.padding(innerPadding),
-                            paises = tutorViewModel.paises
+                            clima = tutorViewModel.clima
                         )
 
                     } else {

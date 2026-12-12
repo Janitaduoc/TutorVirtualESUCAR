@@ -2,19 +2,20 @@ package com.example.tutorvirtualesucar.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.Room
+import com.example.tutorvirtualesucar.data.local.AppDatabase
+import com.example.tutorvirtualesucar.data.remote.ClimaActualDto
+import com.example.tutorvirtualesucar.data.remote.RetrofitClient
+import com.example.tutorvirtualesucar.data.repository.EtapaRepository
 import com.example.tutorvirtualesucar.model.Entrega
 import com.example.tutorvirtualesucar.model.EstadoEntrega
 import com.example.tutorvirtualesucar.model.Etapa
 import com.example.tutorvirtualesucar.model.PreguntaFrecuente
-import androidx.lifecycle.viewModelScope
-import androidx.room.Room
-import com.example.tutorvirtualesucar.data.local.AppDatabase
-import com.example.tutorvirtualesucar.data.repository.EtapaRepository
 import kotlinx.coroutines.launch
-import com.example.tutorvirtualesucar.data.remote.PaisDto
-import com.example.tutorvirtualesucar.data.remote.RetrofitClient
 
 class TutorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -75,6 +76,7 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
             )
         )
     )
+
     val preguntasFrecuentes = listOf(
         PreguntaFrecuente(
             id = 1,
@@ -95,6 +97,7 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
             respuesta = "Usa títulos claros y revisa el formato solicitado para cada etapa."
         )
     )
+
     private val baseDatos = Room.databaseBuilder(
         application,
         AppDatabase::class.java,
@@ -103,29 +106,33 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val etapaRepository = EtapaRepository(baseDatos.etapaDao())
 
-    private val _paises = mutableStateOf<List<PaisDto>>(emptyList())
+    private val _clima = mutableStateOf<ClimaActualDto?>(null)
+    val clima: ClimaActualDto?
+        get() = _clima.value
 
-    val paises: List<PaisDto>
-        get() = _paises.value
 
-    fun cargarPaises() {
+    fun cargarClima() {
         viewModelScope.launch {
             try {
-                _paises.value = RetrofitClient.restCountriesApi.obtenerPaises()
+                _clima.value = RetrofitClient.openMeteoApi.obtenerClima().current_weather
+                Log.d("OpenMeteo", "Clima recibido: ${_clima.value}")
             } catch (e: Exception) {
-                _paises.value = emptyList()
+                Log.e("OpenMeteo", "Error al cargar clima", e)
+                _clima.value = null
             }
         }
     }
+
     private val preferencias = application.getSharedPreferences(
         "avance_entregas",
         Context.MODE_PRIVATE
     )
+
     init {
         viewModelScope.launch {
             etapaRepository.cargarEtapasIniciales(etapas)
         }
-        cargarPaises()
+        cargarClima()
     }
 
     private val _entregas = mutableStateOf(

@@ -6,10 +6,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 object RetrofitClient {
 
     private val retrofit = Retrofit.Builder()
-        .baseUrl("https://restcountries.com/")
+        .baseUrl("https://api.open-meteo.com/")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    val restCountriesApi: RestCountriesApi =
-        retrofit.create(RestCountriesApi::class.java)
+    val openMeteoApi: OpenMeteoApi = retrofit.create(OpenMeteoApi::class.java)
 }

@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import com.example.tutorvirtualesucar.R
-import com.example.tutorvirtualesucar.data.remote.PaisDto
+import com.example.tutorvirtualesucar.data.remote.ClimaActualDto
 
 @Composable
 fun InicioScreen(
@@ -47,7 +47,7 @@ fun InicioScreen(
     onVerTema: () -> Unit = {},
     modifier: Modifier = Modifier,
     entregas: List<Entrega> = emptyList(),
-    paises: List<PaisDto> = emptyList()
+    clima: ClimaActualDto? = null
 
 ) {
     val colores = MaterialTheme.colorScheme
@@ -151,24 +151,33 @@ fun InicioScreen(
                 "04", "Preguntas frecuentes",
                 "Aclara dudas de formato, citas y metodología.", onVerPreguntas
             )
-                if (paises.isNotEmpty()) {
-                    Text(
-                        text = "Países de América (API externa)",
-                        modifier = Modifier.padding(top = 8.dp),
-                        style = textos.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    paises.take(5).forEach { pais ->
+            clima?.let { c ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Text(
-                            text = "${pais.name.common} · ${pais.capital?.firstOrNull() ?: "Sin capital"}",
+                            text = "Clima en Santiago de Chile",
+                            style = textos.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "${c.temperature} °C · viento ${c.windspeed} km/h",
                             style = textos.bodyMedium
                         )
                     }
                 }
+            }
+                    }
+                }
 
         }
-    }
-}
+
+
 
 @Composable
 private fun MiAvance(
