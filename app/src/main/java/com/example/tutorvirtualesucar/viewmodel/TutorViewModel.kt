@@ -13,6 +13,8 @@ import androidx.room.Room
 import com.example.tutorvirtualesucar.data.local.AppDatabase
 import com.example.tutorvirtualesucar.data.repository.EtapaRepository
 import kotlinx.coroutines.launch
+import com.example.tutorvirtualesucar.data.remote.PaisDto
+import com.example.tutorvirtualesucar.data.remote.RetrofitClient
 
 class TutorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -100,6 +102,21 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
     ).build()
 
     private val etapaRepository = EtapaRepository(baseDatos.etapaDao())
+
+    private val _paises = mutableStateOf<List<PaisDto>>(emptyList())
+
+    val paises: List<PaisDto>
+        get() = _paises.value
+
+    fun cargarPaises() {
+        viewModelScope.launch {
+            try {
+                _paises.value = RetrofitClient.restCountriesApi.obtenerPaises()
+            } catch (e: Exception) {
+                _paises.value = emptyList()
+            }
+        }
+    }
     private val preferencias = application.getSharedPreferences(
         "avance_entregas",
         Context.MODE_PRIVATE
@@ -108,6 +125,7 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             etapaRepository.cargarEtapasIniciales(etapas)
         }
+        cargarPaises()
     }
 
     private val _entregas = mutableStateOf(
