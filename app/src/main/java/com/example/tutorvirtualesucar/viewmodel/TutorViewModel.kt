@@ -127,10 +127,25 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
         "avance_entregas",
         Context.MODE_PRIVATE
     )
+    private val _etapasDb = mutableStateOf<List<Etapa>>(emptyList())
+    val etapasDb: List<Etapa>
+        get() = _etapasDb.value
 
     init {
         viewModelScope.launch {
             etapaRepository.cargarEtapasIniciales(etapas)
+            etapaRepository.obtenerEtapas().collect { filas ->
+                _etapasDb.value = filas.map { fila ->
+                    Etapa(
+                        id = fila.id,
+                        titulo = fila.titulo,
+                        descripcion = fila.descripcion,
+                        formatoRequerido = fila.formatoRequerido,
+                        fechaLimite = fila.fechaLimite,
+                        pautas = etapas.first { it.id == fila.id }.pautas
+                    )
+                }
+            }
         }
         cargarClima()
     }

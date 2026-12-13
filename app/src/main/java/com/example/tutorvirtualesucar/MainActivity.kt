@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
 
                             when (pantalla.value) {
                                 "guia" -> GuiaScreen(
-                                    etapas = tutorViewModel.etapas,
+                                    etapas = tutorViewModel.etapasDb,
                                     entregas = tutorViewModel.entregas,
                                     onCambiarEstado = tutorViewModel::actualizarEstadoEntrega,
                                     modifier = Modifier.weight(1f)
