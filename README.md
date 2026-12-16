@@ -2,6 +2,15 @@
 
 Aplicación Android y microservicio REST desarrollados para la asignatura DSY1105 (Desarrollo de Aplicaciones Móviles, Duoc UC). La app permite seguir las etapas de un trabajo de título y revisar su avance. Las etapas se guardan en una base local (Room) y también se consultan desde un backend propio en Spring Boot. La pantalla de inicio muestra el clima actual de Santiago de Chile consumiendo una API pública.
 
+## Funcionalidades
+
+- **Registro e inicio de sesión** con validación visual: correo con "@", contraseña de mínimo 6 caracteres, y mensajes de error en rojo. No se permite registrar dos veces el mismo correo.
+- **Roles:** al registrarse, la persona elige Estudiante o Tutor. El estudiante ve la sección Entregas en modo solo lectura; el tutor puede gestionarlas.
+- **Guía de etapas** con datos guardados en Room (base local).
+- **Consulta de etapas** al microservicio Spring Boot (GET `/api/etapas`).
+- **Clima actual** de Santiago de Chile con la API pública Open-Meteo.
+- **Recordatorio de fecha límite** con notificación del sistema.
+
 ## Arquitectura
 
 El proyecto tiene dos partes:
@@ -11,7 +20,7 @@ El proyecto tiene dos partes:
 
 Capas de la app:
 
-- **`data/local`**: base de datos local con Room. Contiene `EtapaEntity`, `PautaEntity`, `EtapaDao` y `AppDatabase`.
+- **`data/local`**: base de datos local con Room (versión 2). Contiene `EtapaEntity`, `PautaEntity`, `UsuarioEntity`, los DAO `EtapaDao` y `UsuarioDao`, y la clase `AppDatabase`.
 - **`data/remote`**: consumo de APIs con Retrofit.
   - `OpenMeteoApi`, `ClimaDto` y `RetrofitClient`: API pública de clima.
   - `EtapasApi`, `EtapaRemotaDto` y `TutorBackendClient`: microservicio propio.
@@ -132,8 +141,9 @@ El APK queda en `app/build/outputs/apk/release/app-release.apk` y se copia a la 
 ## Limitaciones conocidas
 
 - No se implementó el tablero de Trello con actividad real.
-- El flujo de login, registro y recuperación de contraseña no está completo.
-- Los dos roles de usuario definidos por el docente no están implementados en la app. (Revisar antes de entregar y ajustar si ya existen.)
+- No está implementada la recuperación de contraseña ni la pantalla de perfil de usuario.
+- El tutor no puede crear etapas desde la app; solo las consulta y gestiona las entregas.
+- Las contraseñas se guardan en texto plano en la base local. Es solo para desarrollo: en producción se usaría hash y un servicio de autenticación.
 - La conexión al backend usa HTTP en red local, sin cifrado (solo para desarrollo).
 
 ## Autoría
