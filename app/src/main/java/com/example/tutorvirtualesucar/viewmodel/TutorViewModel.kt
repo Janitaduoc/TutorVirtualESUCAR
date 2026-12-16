@@ -16,6 +16,7 @@ import com.example.tutorvirtualesucar.model.EstadoEntrega
 import com.example.tutorvirtualesucar.model.Etapa
 import com.example.tutorvirtualesucar.model.PreguntaFrecuente
 import kotlinx.coroutines.launch
+import com.example.tutorvirtualesucar.data.repository.EtapaRemotaRepository
 
 class TutorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -104,7 +105,9 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
         "tutor.db"
     ).build()
 
+
     private val etapaRepository = EtapaRepository(baseDatos.etapaDao())
+
 
     private val _clima = mutableStateOf<ClimaActualDto?>(null)
     val clima: ClimaActualDto?
@@ -131,6 +134,8 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
     val etapasDb: List<Etapa>
         get() = _etapasDb.value
 
+    private val repoRemoto = EtapaRemotaRepository()
+
     init {
         viewModelScope.launch {
             etapaRepository.cargarEtapasIniciales(etapas)
@@ -147,9 +152,22 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+        cargarEtapasRemotas()
         cargarClima()
     }
 
+
+
+    fun cargarEtapasRemotas() {
+        viewModelScope.launch {
+            try {
+                val lista = repoRemoto.listar()
+                Log.d("Backend", "Etapas desde Spring: $lista")
+            } catch (e: Exception) {
+                Log.e("Backend", "Error al conectar con el backend", e)
+            }
+        }
+    }
     private val _entregas = mutableStateOf(
         etapas.map { etapa ->
             val estadoGuardado = preferencias.getString(
