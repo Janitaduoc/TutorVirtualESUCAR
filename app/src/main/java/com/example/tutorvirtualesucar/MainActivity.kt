@@ -32,6 +32,7 @@ import androidx.activity.viewModels
 import com.example.tutorvirtualesucar.viewmodel.TutorViewModel
 import com.example.tutorvirtualesucar.ui.screens.GuiaScreen
 import androidx.activity.compose.BackHandler
+import com.example.tutorvirtualesucar.ui.screens.LoginScreen
 
 class MainActivity : ComponentActivity() {
     private val tutorViewModel: TutorViewModel by viewModels()
@@ -52,10 +53,17 @@ class MainActivity : ComponentActivity() {
                     }
 
                     if (rolElegido.value.isEmpty()) {
-                        PantallaRol(
-                            onElegir = { rolElegido.value = it },
+                        LoginScreen(
+                            mensajeError = tutorViewModel.mensajeAuth,
+                            onRegistrar = { nombre, correo, contrasena, rol ->
+                                tutorViewModel.registrar(nombre, correo, contrasena, rol) { rolElegido.value = it }
+                            },
+                            onIniciarSesion = { correo, contrasena ->
+                                tutorViewModel.iniciarSesion(correo, contrasena) { rolElegido.value = it }
+                            },
                             modifier = Modifier.padding(innerPadding)
                         )
+
                     } else {
                         if (pantalla.value == "inicio") {
                             InicioScreen(

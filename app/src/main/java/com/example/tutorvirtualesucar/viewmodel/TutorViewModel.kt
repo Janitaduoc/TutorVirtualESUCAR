@@ -17,6 +17,8 @@ import com.example.tutorvirtualesucar.model.Etapa
 import com.example.tutorvirtualesucar.model.PreguntaFrecuente
 import kotlinx.coroutines.launch
 import com.example.tutorvirtualesucar.data.repository.EtapaRemotaRepository
+import com.example.tutorvirtualesucar.data.local.UsuarioEntity
+
 
 class TutorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -100,10 +102,38 @@ class TutorViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     private val baseDatos = Room.databaseBuilder(
-        application,
-        AppDatabase::class.java,
-        "tutor.db"
-    ).build()
+        context = application,
+        klass = AppDatabase::class.java,
+        name = "tutor.db"
+    )
+        .fallbackToDestructiveMigration()
+        .build()
+    private val usuarioDao = baseDatos.usuarioDao()
+
+    private val _mensajeAuth = mutableStateOf("")
+    val mensajeAuth: String get() = _mensajeAuth.value
+
+    fun registrar(nombre: String, correo: String, contrasena: String, rol: String, onOk: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                usuarioDao.insertar(UsuarioEntity(nombre = nombre, correo = correo, contrasena = contrasena, rol = rol))
+                onOk(rol)
+            } catch (e: Exception) {
+                _mensajeAuth.value = "Ese correo ya está registrado"
+            }
+        }
+    }
+
+    fun iniciarSesion(correo: String, contrasena: String, onOk: (String) -> Unit) {
+        viewModelScope.launch {
+            val usuario = usuarioDao.buscarPorCorreo(correo)
+            if (usuario != null && usuario.contrasena == contrasena) {
+                onOk(usuario.rol)
+            } else {
+                _mensajeAuth.value = "Correo o contraseña incorrectos"
+            }
+        }
+    }
 
 
     private val etapaRepository = EtapaRepository(baseDatos.etapaDao())
